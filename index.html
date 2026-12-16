@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>藏品认证</title>
+<style>
+  :root{
+    --ink:#1a1a1a;        /* 主文字 近黑 */
+    --sub:#8a8a8a;        /* 次要灰 */
+    --line:#e6e6e6;       /* 分隔线 */
+    --gold:#b89b5e;       /* 点缀金 */
+    --bg:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Songti SC","STSong",serif;
+    line-height:2;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:460px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:48px 26px 64px;
+    text-align:center;
+  }
+  /* 顶部细金线 */
+  .rule{
+    width:38px;height:1px;background:var(--gold);margin:0 auto 34px;
+  }
+  /* 作品图 */
+  .art{
+    width:100%;
+    margin:0 0 34px;
+  }
+  .art img{
+    width:100%;
+    display:block;
+    border-radius:2px;
+  }
+  /* 编号 居中突出 */
+  .id{
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;
+    font-size:13px;
+    letter-spacing:3px;
+    color:var(--ink);
+    margin:22px 0;
+    word-break:break-all;
+  }
+  .id .no{
+    display:block;
+    font-size:9px;
+    letter-spacing:3px;
+    color:var(--sub);
+    margin-bottom:6px;
+  }
+  /* 编号分段排版 */
+  .id.parts{letter-spacing:2px}
+  .id.parts .seg{display:inline-block;vertical-align:middle}
+  .id.parts .seg .lb{
+    display:block;font-size:8px;letter-spacing:2px;color:var(--sub);margin-bottom:3px;
+  }
+  .id.parts .seg .vl{font-size:13px;letter-spacing:2px;color:var(--ink)}
+  .id.parts .dot{
+    display:inline-block;vertical-align:middle;color:var(--gold);
+    margin:0 10px;font-size:11px;transform:translateY(-6px);
+  }
+  /* 三段文字 */
+  .lines{
+    font-size:15px;
+    letter-spacing:1px;
+    color:var(--ink);
+    white-space:pre-line;
+  }
+  /* slogan 单独强调 */
+  .slogan{
+    font-size:20px;
+    letter-spacing:8px;
+    color:var(--ink);
+    margin:34px 0 6px;
+    padding-left:8px; /* 抵消字距造成的偏移，视觉居中 */
+    font-family:"Songti SC","STSong",serif;
+  }
+  .slogan-rule{
+    width:1px;height:34px;background:var(--line);margin:26px auto;
+  }
+  /* 底部元数据 */
+  .meta{
+    font-size:12px;letter-spacing:1px;color:var(--sub);
+    margin-top:30px;white-space:pre-line;
+  }
+  .copyright{
+    font-size:10px;letter-spacing:1px;color:#bbb;
+    margin-top:40px;
+  }
+  .loading{color:var(--sub);font-size:13px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading">正在读取藏品…</div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const id = params.get('id');
+fetch('data.json?t=' + Date.now())
+  .then(r => r.json())
+  .then(data => {
+    const app = document.getElementById('app');
+    if(!id || !data[id]){
+      app.innerHTML = '<div class="loading">未找到对应藏品信息</div>';
+      return;
+    }
+    const w = data[id];
+    const meta = [w.name, w.date, w.material, w.size].filter(x=>x).join('　·　');
+    // 编号分段：有 idParts 就分段渲染，否则整串显示
+    let idHtml;
+    if(Array.isArray(w.idParts) && w.idParts.length){
+      const segs = w.idParts.map(s=>`<span class="seg"><span class="lb">${s.lb}</span><span class="vl">${s.vl}</span></span>`);
+      idHtml = `<div class="id parts"><span class="no">NO.</span>${segs.join('<span class="dot">·</span>')}</div>`;
+    }else{
+      idHtml = `<div class="id"><span class="no">NO.</span>${id}</div>`;
+    }
+    app.innerHTML = `
+      <div class="rule"></div>
+      ${w.img ? `<div class="art"><img src="${w.img}" alt=""></div>` : ''}
+      <div class="lines">${w.lines || ''}</div>
+      ${idHtml}
+      ${w.slogan ? `<div class="slogan">${w.slogan}</div>` : ''}
+      <div class="slogan-rule"></div>
+      ${meta ? `<div class="meta">${meta}</div>` : ''}
+      <div class="copyright">本编号为本件实物唯一认证标识${w.creator ? ' · © '+w.creator : ''}</div>
+    `;
+  })
+  .catch(()=>{document.getElementById('app').innerHTML='<div class="loading">信息加载失败</div>';});
+</script>
+</body>
+</html>
