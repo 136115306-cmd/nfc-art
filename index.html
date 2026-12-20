@@ -2,140 +2,105 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>藏品认证</title>
 <style>
-  :root{
-    /* ===== 设计令牌（改这里，全局生效） ===== */
-    --bg:            #000000;   /* 背景：纯黑 */
-    --ink:           #e8d9a8;   /* 三行文字：淡金 */
-    --gold:          #8f7a3f;   /* 顶部细金线：黑底降亮度，保持克制 */
-    --page-x:        24px;
-    --img-gap:       15px;      /* 图片距左右两侧（≈1.5cm，以 390pt 宽的 iPhone 为基准） */
-    --content-max:   390px;
-    --radius:        2px;
-
-    --fs:            16px;      /* 三行文字统一字号 */
-    --lh:            1.75;
-    --ls:            0.08em;    /* 中文两行字距 */
-    --ls-num:        0.08em;    /* 编号字距：与中文行一致（不再单独放宽） */
-
-    --gap-text:      20px;      /* 三行文字彼此之间（等距） */
-    --gap-img-text:  62px;      /* 图片 → 文字组（刻意比行距大很多，拉开层次） */
-
-    --text-block-h:  134px;     /* 三行文字块高 = 3*fs*lh + 2*gap-text */
-    --shift:         46px;      /* 文字组在"贴着图"基础上再整体下移量 */
-  }
-
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;height:100%;}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",-apple-system,"PingFang SC",sans-serif;
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
-  }
-
-  .page{
-    min-height:100vh;
-    min-height:100dvh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:calc(24px + env(safe-area-inset-top)) var(--page-x) calc(24px + env(safe-area-inset-bottom));
-  }
-  .stack{
-    width:100%;
-    max-width:var(--content-max);
-    /* 方形图中心对齐屏幕水平中线：抵消下方题注高度，再叠加 --shift 下移量 */
-    transform:translateY(calc((var(--gap-img-text) + var(--text-block-h)) / 2 + var(--shift)));
-  }
-
-  /* 顶部细金线 */
-  .rule{
-    width:36px;height:1px;
-    background:var(--gold);
-    margin:0 auto 28px;
-  }
-
-  /* 方形作品图：1:1，距左右各 --img-gap（≈1.5cm） */
-  .artwork{
-    width:calc(100% - var(--img-gap) * 2);
-    max-width:calc(var(--content-max) - var(--img-gap) * 2);
-    aspect-ratio:1 / 1;
-    margin:0 auto var(--gap-img-text);
-    border-radius:var(--radius);
-    overflow:hidden;
-    background:#0d0d0d;
-  }
-  .artwork img{width:100%;height:100%;object-fit:cover;display:block;}
-
-  /* 三行文字：等大 / 等距 / 居中 */
-  .text-group{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:var(--gap-text);
-  }
-  .text-group p{
-    margin:0;
-    font-size:var(--fs);
-    line-height:var(--lh);
-    letter-spacing:var(--ls);
-    text-align:center;
-    color:var(--ink);
-    word-break:break-word;
-  }
-  /* 编号：字距与中文行一致，去掉首行缩进补偿，逐字等距 */
-  .no{
-    letter-spacing:var(--ls-num);
-    text-indent:0;
-    font-family:"Songti SC","STSong","SimSun",-apple-system,sans-serif;
-  }
-
-  .loading{text-align:center;padding:80px 0;color:#666;font-size:13px;letter-spacing:.1em;}
-
-  /* 极矮屏（横屏等）：取消偏移，缩紧间距 */
-  @media (max-height:520px){
-    .stack{transform:none;}
-    .rule{margin-bottom:16px;}
-    .artwork{width:auto;height:min(46vh,260px);max-width:none;margin-bottom:16px;}
-    :root{--gap-text:12px;--gap-img-text:20px;--shift:0px;}
-  }
+:root{
+  --bg:#000000;
+  --ink:#e8d9a8;
+  --fs:14px;
+  --lh:1.75;
+  --ls:0.08em;
+  --gap-text:20px;
+  --gap-img-text:62px;
+  --img-gap:15px;
+  --art-max:282px;
+  --lift:26px;
+  --pad-bottom:150px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:var(--bg);}
+body{
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+.page{
+  width:100%;
+  padding:0 15px calc(var(--pad-bottom) + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;
+  box-sizing:border-box;
+}
+.art{
+  width:100%;
+  max-width:var(--art-max);
+  aspect-ratio:1/1;
+  margin:calc(50vh - var(--art-max)/2 - var(--lift)) auto 0;
+  flex:0 0 auto;
+  position:relative;
+}
+.art img{
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+  background:#111;
+}
+.text-group{
+  width:100%;
+  max-width:var(--art-max);
+  margin:var(--gap-img-text) auto 0;
+  display:flex;flex-direction:column;
+  align-items:center;
+  gap:var(--gap-text);
+  text-align:center;
+}
+.text-group .line{
+  font-size:var(--fs) !important;
+  line-height:var(--lh) !important;
+  letter-spacing:var(--ls) !important;
+  color:var(--ink) !important;
+  font-weight:400;
+  margin:0;padding:0;
+}
+.empty{opacity:0;pointer-events:none;}
 </style>
 </head>
 <body>
-<div class="page">
-  <div class="stack" id="app"><div class="loading">正在读取藏品信息…</div></div>
-</div>
-
+<main class="page">
+  <div class="art">
+    <img id="artImg" src="" alt="作品">
+  </div>
+  <div class="text-group" id="textGroup">
+    <div class="line" id="line1"></div>
+    <div class="line" id="line2"></div>
+    <div class="line" id="line3"></div>
+  </div>
+</main>
 <script>
-const params = new URLSearchParams(location.search);
-const id = params.get('id');
-
-fetch('data.json?t=' + Date.now())
-  .then(r => r.json())
-  .then(data => {
-    const app = document.getElementById('app');
-    if(!id || !data[id]){
-      app.innerHTML = '<div class="loading">未找到对应藏品信息</div>';
-      return;
-    }
-    const w = data[id];
-    app.innerHTML = `
-      <div class="rule"></div>
-      ${w.img ? `<div class="artwork"><img src="${w.img}" alt="${w.name || '作品图'}"></div>` : ''}
-      <div class="text-group">
-        <p>${w.lines}</p>
-        <p class="no">${id}</p>
-        <p>${w.slogan}</p>
-      </div>
-    `;
-  })
-  .catch(() => {
-    document.getElementById('app').innerHTML = '<div class="loading">藏品信息加载失败</div>';
-  });
+const DATA = {
+  "ZW2026111100011WF": {
+    "lines": "有幸与你相遇",
+    "no": "ZW2026111100011WF",
+    "slogan": "让美好一直都在",
+    "img": "img/00011.jpg"
+  }
+};
+function pick(){
+  const p=new URLSearchParams(location.search);
+  const id=p.get('id');
+  if(id&&DATA[id])return DATA[id];
+  const k=Object.keys(DATA);
+  return k.length?DATA[k[0]]:null;
+}
+(function(){
+  const d=pick();
+  if(!d){document.getElementById('line1').textContent='作品不存在';return;}
+  document.getElementById('artImg').src=d.img||('');
+  document.getElementById('line1').textContent=d.lines||'';
+  document.getElementById('line2').textContent=(d.no||d.id||'');
+  document.getElementById('line3').textContent=d.slogan||'';
+})();
 </script>
 </body>
 </html>
