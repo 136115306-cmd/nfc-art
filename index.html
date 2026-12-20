@@ -2,61 +2,118 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>藏品认证</title>
 <style>
   :root{
-    --ink:#1a1a1a;
-    --gold:#b89b5e;
-    --bg:#ffffff;
+    /* ===== 设计令牌（改这里，全局生效） ===== */
+    --bg:            #000000;   /* 背景：纯黑 */
+    --ink:           #e8d9a8;   /* 三行文字：淡金 */
+    --gold:          #8f7a3f;   /* 顶部细金线：黑底降亮度，保持克制 */
+    --page-x:        24px;
+    --img-gap:       15px;      /* 图片距左右两侧（≈1.5cm，以 390pt 宽的 iPhone 为基准） */
+    --content-max:   390px;
+    --radius:        2px;
+
+    --fs:            16px;      /* 三行文字统一字号 */
+    --lh:            1.75;
+    --ls:            0.08em;    /* 中文两行字距 */
+    --ls-num:        0.08em;    /* 编号字距：与中文行一致（不再单独放宽） */
+
+    --gap-text:      20px;      /* 三行文字彼此之间（等距） */
+    --gap-img-text:  62px;      /* 图片 → 文字组（刻意比行距大很多，拉开层次） */
+
+    --text-block-h:  134px;     /* 三行文字块高 = 3*fs*lh + 2*gap-text */
+    --shift:         46px;      /* 文字组在"贴着图"基础上再整体下移量 */
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
   body{
     background:var(--bg);
     color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Songti SC","STSong",serif;
-    line-height:2;
+    font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",-apple-system,"PingFang SC",sans-serif;
     -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
   }
-  .wrap{
-    max-width:460px;
-    margin:0 auto;
+
+  .page{
     min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(24px + env(safe-area-inset-top)) var(--page-x) calc(24px + env(safe-area-inset-bottom));
+  }
+  .stack{
+    width:100%;
+    max-width:var(--content-max);
+    /* 方形图中心对齐屏幕水平中线：抵消下方题注高度，再叠加 --shift 下移量 */
+    transform:translateY(calc((var(--gap-img-text) + var(--text-block-h)) / 2 + var(--shift)));
+  }
+
+  /* 顶部细金线 */
+  .rule{
+    width:36px;height:1px;
+    background:var(--gold);
+    margin:0 auto 28px;
+  }
+
+  /* 方形作品图：1:1，距左右各 --img-gap（≈1.5cm） */
+  .artwork{
+    width:calc(100% - var(--img-gap) * 2);
+    max-width:calc(var(--content-max) - var(--img-gap) * 2);
+    aspect-ratio:1 / 1;
+    margin:0 auto var(--gap-img-text);
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:#0d0d0d;
+  }
+  .artwork img{width:100%;height:100%;object-fit:cover;display:block;}
+
+  /* 三行文字：等大 / 等距 / 居中 */
+  .text-group{
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:center;
-    padding:56px 26px 64px;
+    gap:var(--gap-text);
+  }
+  .text-group p{
+    margin:0;
+    font-size:var(--fs);
+    line-height:var(--lh);
+    letter-spacing:var(--ls);
     text-align:center;
+    color:var(--ink);
+    word-break:break-word;
   }
-  /* 顶部细金线 */
-  .rule{width:38px;height:1px;background:var(--gold);margin:0 auto 36px}
-  /* 作品图 */
-  .art{width:100%;margin:0 0 38px}
-  .art img{width:100%;display:block;border-radius:2px}
-  /* 开场语 */
-  .lines{font-size:17px;letter-spacing:2px;white-space:pre-line}
-  /* 编号：整串一行，不分段 */
-  
-  /* slogan */
-  .slogan{
-    font-size:17px;
-    letter-spacing:8px;
-    padding-left:8px;
-    margin:36px 0 0;
-    font-family:"Songti SC","STSong",serif;
+  /* 编号：字距与中文行一致，去掉首行缩进补偿，逐字等距 */
+  .no{
+    letter-spacing:var(--ls-num);
+    text-indent:0;
+    font-family:"Songti SC","STSong","SimSun",-apple-system,sans-serif;
   }
-  .loading{color:#8a8a8a;font-size:13px;letter-spacing:2px}
+
+  .loading{text-align:center;padding:80px 0;color:#666;font-size:13px;letter-spacing:.1em;}
+
+  /* 极矮屏（横屏等）：取消偏移，缩紧间距 */
+  @media (max-height:520px){
+    .stack{transform:none;}
+    .rule{margin-bottom:16px;}
+    .artwork{width:auto;height:min(46vh,260px);max-width:none;margin-bottom:16px;}
+    :root{--gap-text:12px;--gap-img-text:20px;--shift:0px;}
+  }
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="loading">正在读取藏品…</div>
+<div class="page">
+  <div class="stack" id="app"><div class="loading">正在读取藏品信息…</div></div>
 </div>
+
 <script>
 const params = new URLSearchParams(location.search);
 const id = params.get('id');
+
 fetch('data.json?t=' + Date.now())
   .then(r => r.json())
   .then(data => {
@@ -68,13 +125,17 @@ fetch('data.json?t=' + Date.now())
     const w = data[id];
     app.innerHTML = `
       <div class="rule"></div>
-      ${w.img ? `<div class="art"><img src="${w.img}" alt=""></div>` : ''}
-      ${w.lines ? `<div class="lines">${w.lines}</div>` : ''}
-      <div class="lines">${id}</div>
-      ${w.slogan ? `<div class="slogan">${w.slogan}</div>` : ''}
+      ${w.img ? `<div class="artwork"><img src="${w.img}" alt="${w.name || '作品图'}"></div>` : ''}
+      <div class="text-group">
+        <p>${w.lines}</p>
+        <p class="no">${id}</p>
+        <p>${w.slogan}</p>
+      </div>
     `;
   })
-  .catch(()=>{document.getElementById('app').innerHTML='<div class="loading">信息加载失败</div>';});
+  .catch(() => {
+    document.getElementById('app').innerHTML = '<div class="loading">藏品信息加载失败</div>';
+  });
 </script>
 </body>
 </html>
