@@ -1,30 +1,43 @@
-# NFC 藏品认证网页
+# NFC 藏品认证页（极简版）
 
-## 目录结构
-nfc-art/
-├─ index.html   # 网页模板（无需改动）
-├─ data.json    # 作品数据（新增/修改作品只改这个）
-└─ img/         # 作品图片（命名建议用5位序号，如 00011.jpg，与 data.json 的 img 一致）
+## 页面结构（从上到下，全部居中）
+1. 细金线
+2. 作品图片
+3. 有幸与你相遇（开场语）
+4. 编号（整串一行，不分段）
+5. 让美好一直都在（slogan）
 
-## 部署（GitHub Pages，只做一次）
-1. GitHub 新建公开仓库 nfc-art
-2. 把本文件夹全部内容上传（Add file → Upload files，或直接拖）
-3. 仓库 Settings → Pages → Source 选 Deploy from a branch
-4. Branch 选 main，目录 / (root)，Save
-5. 1~3 分钟后得到网址：https://你的用户名.github.io/nfc-art/
+已删除：NO. 标签、系列/日期/序号/标识小字、作品名/日期/材质/尺寸、底部版权行。
 
-## 访问
-https://你的用户名.github.io/nfc-art/?id=作品编号
+## 文件
+- index.html  页面模板（不用改）
+- data.json   作品数据（新增作品只改这个）
+- img/        作品图片
+
+## data.json 字段
+    "ZW2026111100011WF": {      <- 作品编号（唯一键，也写进芯片网址 ?id=）
+      "lines": "有幸与你相遇",   <- 开场语，可用 \n 换行
+      "slogan": "让美好一直都在",
+      "img": "img/00011.jpg"    <- 图片路径，与 img 文件夹内文件名一致
+    }
+
+## 部署（GitHub Pages）
+1. 新建公开仓库 nfc-art
+2. 把本文件夹内容（index.html、data.json、img/）上传
+3. Settings -> Pages -> Source: Deploy from a branch -> main / (root) -> Save
+4. 1~3 分钟后得到 https://用户名.github.io/nfc-art/
 
 ## 芯片写入
-NFC Tools → Write → Add record → URL，填上面带 ?id= 的网址
+NFC Tools -> Write -> Add record -> URL(URI)
+    https://用户名.github.io/nfc-art/?id=ZW2026111100011WF
 
 ## 新增作品
-复制 data.json 中一段，改编号与字段；图片放进 img/；提交即可自动上线
+1. data.json 复制一段，改编号 key / lines / slogan / img
+2. 图片按 5 位序号命名丢进 img/（如 00012.jpg）
+3. Commit 后自动上线，芯片写新 ?id=
 
-## 两套“编号”别搞混
-1. 作品编号（唯一键）：ZW2026111100011WF = ZW + 日期20261111 + 序号00011 + 标识WF
-   -> 写在 data.json 最外层 key，也写在芯片网址的 ?id= 里，必须完全一致、区分大小写
-2. 图片文件名：只是网页找图用的文件名，与作品编号无绑定
-   -> 建议用 5 位序号命名：00011.jpg，对应 data.json 里的 "img": "img/00011.jpg"
-   -> 想叫 001.jpg 也完全没问题，只要 img 字段跟着改
+## 注意
+- ?id= 的编号必须与 data.json 最外层 key 一字不差（区分大小写）
+- 图片名与编号无绑定，只要和 img 字段一致即可
+- 改了 data.json 网页没变 = 浏览器缓存，强制刷新
+- 不要锁定 NFC 标签
